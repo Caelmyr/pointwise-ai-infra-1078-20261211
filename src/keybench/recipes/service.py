@@ -4,12 +4,63 @@ from keybench.fixtures import service as fixtures
 from keybench.reliability import service as reliability
 from keybench.values import Problem, no_rewrite, pick
 
-from .contracts import tray_request, view_request
+from .contracts import auto_request, tray_request, view_request
 from .plan import advance, instruction_rows, preview, progress, require_current, strokes_per_piece
 
 
 KIND = "production-tray"
 HEADER = ("tray", "diagnosis", "mode", "capacity", "pieces")
+
+
+def choose_recipe(diagnostic, pieces):
+    """Pick one recipe for the whole tray.
+
+    Single reading is the cheapest path, but every loaded group must hold a
+    diagnosis granting single-read clearance; one repeat-required group
+    switches the whole tray to the pair recipe.  The choice is fixed for the
+    tray's life once it is armed.
+    """
+    blocked = sorted({
+        item["group"]
+        for item in pieces
+        if not diagnostic["groups"].get(item["group"], {}).get("eligible", False)
+    })
+    if blocked:
+        return "pair", "group_requires_repeat", blocked
+    return "single", "all_groups_single_cleared", []
+
+
+def auto_arm(store, data):
+    request = auto_request(data)
+    existing = store.find(KIND, request["tray"])
+    if existing is not None:
+        # Replays reuse the recipe already sealed onto the tray.
+        no_rewrite(pick(existing, ("tray", "diagnosis", "capacity", "pieces")),
+                   pick(request, ("tray", "diagnosis", "capacity", "pieces")),
+                   "armed tray")
+        mode, reason, blocked = existing["mode"], "replayed_existing_recipe", []
+        if mode == "pair":
+            blocked = choose_recipe(reliability.load(store, request["diagnosis"]),
+                                    request["pieces"])[2]
+            reason = "group_requires_repeat"
+        return {
+            **progress(existing),
+            "auto_selected": True,
+            "selection_reason": reason,
+            "blocked_groups": blocked,
+        }
+    diagnostic = reliability.load(store, request["diagnosis"])
+    unknown = {piece["group"] for piece in request["pieces"]} - diagnostic["groups"].keys()
+    if unknown:
+        raise Problem(f"tray contains unclassified groups: {', '.join(sorted(unknown))}")
+    mode, reason, blocked = choose_recipe(diagnostic, request["pieces"])
+    armed = arm(store, {**request, "mode": mode})
+    return {
+        **armed,
+        "auto_selected": True,
+        "selection_reason": reason,
+        "blocked_groups": blocked,
+    }
 
 
 def arm(store, data):

@@ -18,6 +18,7 @@ WRITES = {
     "freeze-capture": strikes.freeze,
     "diagnose": reliability.run,
     "arm-tray": recipes.arm,
+    "auto-arm-tray": recipes.auto_arm,
     "strike": press.strike,
     "handoff": releases.handoff,
 }

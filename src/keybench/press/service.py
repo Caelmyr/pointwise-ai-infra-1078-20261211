@@ -33,7 +33,7 @@ def strike(store, data):
         "report_fingerprint": raw_hash,
     }
     if tray["remaining"] < required:
-        return _settle(store, key, tray, base, "deferred", "insufficient_budget", [])
+        return _settle(store, key, tray, base, "deferred", "insufficient_budget", [], [])
     accepted = select_impacts(raw)
     if len(accepted) > required:
         raise Problem("too many stroke reports for loaded recipe", 409)
@@ -52,7 +52,8 @@ def strike(store, data):
         raise Problem("tray diagnosis fingerprint mismatch", 409)
     group = fixtures.group_config(store, **tray["fixture"], group=target["group"])
     status, reason = decide(tray, diagnostic, group, accepted)
-    return _settle(store, key, tray, base, status, reason, accepted)
+    return _settle(store, key, tray, base, status, reason, accepted,
+                   [row["report"] for row in raw])
 
 
 def ensure_unused(store, tray_key, accepted):
@@ -62,8 +63,8 @@ def ensure_unused(store, tray_key, accepted):
             raise Problem(f"impact {row['impact']} already charged to {owner['piece']}", 409)
 
 
-def _settle(store, key, tray, base, status, reason, rows):
-    summary = evidence(rows)
+def _settle(store, key, tray, base, status, reason, rows, raw_reports):
+    summary = evidence(rows, raw_reports)
     progress = recipes.finish_piece(store, tray, summary["stroke_count"])
     receipt = {
         **base,

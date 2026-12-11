@@ -19,6 +19,7 @@ python3 -B -m keybench --db cell.sqlite3 call ingest-reference --file samples/re
 python3 -B -m keybench --db cell.sqlite3 call freeze-capture --json '{"capture":"controls-A"}'
 python3 -B -m keybench --db cell.sqlite3 call diagnose --json '{"diagnosis":"observed-A","capture":"controls-A"}'
 python3 -B -m keybench --db cell.sqlite3 call arm-tray --file samples/tray.json
+python3 -B -m keybench --db cell.sqlite3 call auto-arm-tray --file samples/auto-tray.json
 python3 -B -m keybench --db cell.sqlite3 call strike --file samples/strike.json
 python3 -B -m keybench --db cell.sqlite3 call handoff --json '{"tray":"load-A","piece":"cap-A","ticket":"load-A-1","dock":"west"}'
 python3 -B -m keybench --db cell.sqlite3 call dock-manifest --json '{"dock":"west"}'

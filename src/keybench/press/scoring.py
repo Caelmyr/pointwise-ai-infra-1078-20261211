@@ -1,21 +1,33 @@
 """Evaluate the production scores and retain the evidence used."""
 
-from keybench.values import Problem, no_rewrite
+from keybench.values import Problem
 
 
 def select_impacts(rows):
-    known = {}
+    """Collapse to physical strokes.
+
+    A physical stroke is keyed by ``impact``: several reports may mirror the
+    same stroke, but the score reported for it must agree.  A report number
+    must always describe the same stroke (impact and score).
+    """
+    reports = {}
+    strokes = {}
     for row in rows:
-        old = known.setdefault(row["report"], row)
-        no_rewrite(old, row, "stroke report")
-    return list(known.values())
+        previous_report = reports.setdefault(row["report"], row)
+        if previous_report["impact"] != row["impact"] or previous_report["score"] != row["score"]:
+            raise Problem(f"report {row['report']} already exists with different data", 409)
+        previous = strokes.get(row["impact"])
+        if previous is not None and previous["score"] != row["score"]:
+            raise Problem(f"impact {row['impact']} reports conflicting scores", 409)
+        strokes.setdefault(row["impact"], row)
+    return list(strokes.values())
 
 
-def evidence(rows):
+def evidence(rows, raw_reports):
     return {
         "stroke_count": len(rows),
-        "reports": [record["report"] for record in rows],
-        "impacts": [record["impact"] for record in rows],
+        "reports": sorted(raw_reports),
+        "impacts": sorted(record["impact"] for record in rows),
         "score_sum": sum(record["score"] for record in rows),
     }
 

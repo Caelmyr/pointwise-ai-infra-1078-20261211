@@ -15,13 +15,6 @@ def describe(scores):
     }
 
 
-def partition(rows):
-    rounds = {1: [], 2: []}
-    for row in rows:
-        rounds[row["round"]].append(row["score"])
-    return rounds[1], rounds[2]
-
-
 def audit_witness(rows):
     pieces = set()
     physical = set()

@@ -10,14 +10,10 @@ def tray_reference(data):
     return name(data["tray"], "tray")
 
 
-def tray_request(data):
-    data = fields(data, ("tray", "diagnosis", "mode", "capacity", "pieces"))
-    mode = data["mode"]
-    if not isinstance(mode, str) or mode not in STROKES:
-        raise Problem("mode must be single or pair")
+def piece_rows(data):
     pieces = []
     used = set()
-    for item in sequence(data["pieces"], "pieces", 128):
+    for item in sequence(data, "pieces", 128):
         item = fields(item, ("piece", "group"))
         piece = name(item["piece"], "piece")
         if piece in used:
@@ -26,12 +22,30 @@ def tray_request(data):
         used.add(piece)
     if not pieces:
         raise Problem("tray requires at least one piece")
+    return pieces
+
+
+def tray_request(data):
+    data = fields(data, ("tray", "diagnosis", "mode", "capacity", "pieces"))
+    mode = data["mode"]
+    if not isinstance(mode, str) or mode not in STROKES:
+        raise Problem("mode must be single or pair")
     return {
         "tray": tray_reference(data),
         "diagnosis": name(data["diagnosis"], "diagnosis"),
         "mode": mode,
         "capacity": number(data["capacity"], "capacity", 1, 256),
-        "pieces": pieces,
+        "pieces": piece_rows(data["pieces"]),
+    }
+
+
+def auto_request(data):
+    data = fields(data, ("tray", "diagnosis", "capacity", "pieces"))
+    return {
+        "tray": tray_reference(data),
+        "diagnosis": name(data["diagnosis"], "diagnosis"),
+        "capacity": number(data["capacity"], "capacity", 1, 256),
+        "pieces": piece_rows(data["pieces"]),
     }
 
 

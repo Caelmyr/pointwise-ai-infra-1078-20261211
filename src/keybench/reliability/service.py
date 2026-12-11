@@ -4,25 +4,47 @@ from keybench.fixtures import service as fixtures
 from keybench.strikes import service as strikes
 from keybench.values import Problem, digest, fields, name, no_rewrite
 
-from .distribution import audit_witness, describe, partition
+from .distribution import audit_witness, describe
 from .reports import diagnose_request, diagnosis_reference, diff_request, report_diff
-
+from .tracking import (
+    ACCEPTED,
+    BELOW_THRESHOLD,
+    INSUFFICIENT_PAIRS,
+    NO_VARIATION,
+    meets_threshold,
+    piece_pairs,
+    round_scores,
+    tracking_bps,
+)
 
 KIND = "reliability-report"
 
 
 def classify(config, rows):
-    first, second = partition(rows)
-    enough = min(len(first), len(second)) >= config["min_pairs"]
-    same_range = sorted(first) == sorted(second)
-    eligible = enough and same_range
-    reason = "matching_rounds" if eligible else "rounds_differ"
-    if not enough:
-        reason = "insufficient_reports"
+    pairs, exclusions = piece_pairs(rows)
+    valid_pairs = len(pairs)
+    if valid_pairs < config["min_pairs"]:
+        eligible, reason, strength = False, INSUFFICIENT_PAIRS, None
+    else:
+        strength = tracking_bps(pairs)
+        if strength is None:
+            eligible, reason = False, NO_VARIATION
+        elif meets_threshold(pairs, config["accept_bps"]):
+            eligible, reason = True, ACCEPTED
+        else:
+            eligible, reason = False, BELOW_THRESHOLD
     return {
         "eligible": eligible,
         "reason": reason,
-        "rounds": {"1": describe(first), "2": describe(second)},
+        "tracking_bps": strength,
+        "accept_bps": config["accept_bps"],
+        "min_pairs": config["min_pairs"],
+        "valid_pairs": valid_pairs,
+        "excluded_pieces": sorted(exclusions.items()),
+        "rounds": {
+            "1": describe(round_scores(rows, 1)),
+            "2": describe(round_scores(rows, 2)),
+        },
         **audit_witness(rows),
     }
 
@@ -105,6 +127,10 @@ def review_sheet(store, data):
             "group": label,
             "single_allowed": group["eligible"],
             "diagnostic_reason": group["reason"],
+            "tracking_bps": group["tracking_bps"],
+            "accept_bps": group["accept_bps"],
+            "valid_pairs": group["valid_pairs"],
+            "excluded_pieces": group["excluded_pieces"],
             "first_readings": group["rounds"]["1"]["count"],
             "repeat_readings": group["rounds"]["2"]["count"],
             "target_pieces": config["min_pairs"],
