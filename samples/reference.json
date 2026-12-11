@@ -1,0 +1,69 @@
+{
+  "capture": "controls-A",
+  "reports": [
+    {
+      "report": "std0-s1",
+      "impact": "std0-s1",
+      "piece": "std0",
+      "group": "standard",
+      "round": 1,
+      "score": 1
+    },
+    {
+      "report": "std0-s2",
+      "impact": "std0-s2",
+      "piece": "std0",
+      "group": "standard",
+      "round": 2,
+      "score": 1
+    },
+    {
+      "report": "std1-s1",
+      "impact": "std1-s1",
+      "piece": "std1",
+      "group": "standard",
+      "round": 1,
+      "score": 4
+    },
+    {
+      "report": "std1-s2",
+      "impact": "std1-s2",
+      "piece": "std1",
+      "group": "standard",
+      "round": 2,
+      "score": 4
+    },
+    {
+      "report": "std2-s1",
+      "impact": "std2-s1",
+      "piece": "std2",
+      "group": "standard",
+      "round": 1,
+      "score": 7
+    },
+    {
+      "report": "std2-s2",
+      "impact": "std2-s2",
+      "piece": "std2",
+      "group": "standard",
+      "round": 2,
+      "score": 7
+    },
+    {
+      "report": "std3-s1",
+      "impact": "std3-s1",
+      "piece": "std3",
+      "group": "standard",
+      "round": 1,
+      "score": 10
+    },
+    {
+      "report": "std3-s2",
+      "impact": "std3-s2",
+      "piece": "std3",
+      "group": "standard",
+      "round": 2,
+      "score": 10
+    }
+  ]
+}

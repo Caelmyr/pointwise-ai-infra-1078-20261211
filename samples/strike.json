@@ -1,0 +1,11 @@
+{
+  "tray": "load-A",
+  "piece": "cap-A",
+  "reports": [
+    {
+      "report": "cap-A-r1",
+      "impact": "cap-A-s1",
+      "score": 5
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "bench": "bench-A",
+  "revision": "r1",
+  "groups": [
+    {
+      "group": "standard",
+      "jaw": "jaw-u",
+      "min_pairs": 4
+    }
+  ]
+}

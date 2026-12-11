@@ -1,0 +1,12 @@
+{
+  "tray": "load-A",
+  "diagnosis": "observed-A",
+  "mode": "single",
+  "capacity": 2,
+  "pieces": [
+    {
+      "piece": "cap-A",
+      "group": "standard"
+    }
+  ]
+}
